@@ -116,7 +116,7 @@ To follow single parts, run the files in `3_analysis` one by one. Later files us
 | `analysis_run10.py` | Other sets of ten training sites in Caltech, enlargement with ResNet-50 | 2, 3, 5, 6, 7, 10 |
 | `analysis_v22.py` | 100% padding at 518 pixels, single networks between 10 and 25%, without birds and rodents, larger networks against voting | 2, 3, 5, 6, 7 |
 | `analysis_run11.py` | Fine-tuning with random resized crops, enlargement of the 15% crop | 2, 6, 9, 11 |
-| `analysis_run12.py` | Fine-tuning with random resized crops with three seeds | 2, 6, 11, 12 |
+| `analysis_run12.py` | Fine-tuning with random resized crops with three seeds, and the repeated run of two of them | 2, 6, 11, 12 |
 | `analysis_v24.py` | Padding by animal size, training and testing at different widths, square windows and flat boxes | 2, 3, 4, 5, 7 |
 | `pick_examples_run11.py` | Random draw of 16 right and wrong cases for illustration (`examples_run11.json`) | 2, 5 |
 | `paper_tables.py` | Prints the five tables of the paper, the numbers of Figure 3 and further tables | |
@@ -160,7 +160,7 @@ Every notebook downloads its images and weights. A Kaggle account with a verifie
 | `run9_magnification` | Enlarges the 100% crop itself from 224 to 518 pixels, to separate "the animal appears larger" from "more detail" | `DG11_run9.zip` | about one hour |
 | `run10_other_training_locations` | Other sets of ten training sites in Caltech (100 random sets, and training on about 66 sites), enlargement with ResNet-50 | `DG11_run10.zip` | about 45 minutes |
 | `run11_random_resized_crop` | Fine-tuning of ViT-S and ResNet-50 with `RandomResizedCrop`, enlargement of the 15% crop, images of right and wrong cases | `DG11_run11.zip` | about 47 minutes |
-| `run12_random_resized_crop_seeds` | The fine-tuning of run 11 with seeds 1 and 2 | `DG11_run12.zip` | about one hour |
+| `run12_random_resized_crop_seeds` | The fine-tuning of run 11 with seeds 1 and 2 | `DG11_run12.zip`, second run in `DG11_run12_repeat.zip` | about one hour |
 
 There is no run 8: it was written but not made. Its part on other training sites moved to run 10.
 
@@ -287,11 +287,21 @@ Every other analysis is exploratory, including the comparisons at 518 pixels, vo
 
 **Notes on runs 11 and 12.** Fifteen epochs were planned, but the machine was slow and the notebook reduced them to 10 before training, by a rule written in advance. The machine check of the notebook reported one of four places as failed, because it compared a single run with the mean of ten runs. Compared with exactly that run of run 2, all four places agree. Run 12 kept ten epochs and changed only the seed.
 
+**Repeated run 12.** The notebook in this repository was run a second time from start to end, with the same seeds, to test it after the translation (`DG11_run12_repeat.zip`). Learning rates and the last layer on frozen features came out the same, but the fine-tuned networks did not: with the same seed, the two runs give the same label for 85 to 96% of the crops. GPU training with mixed precision is not repeatable bit by bit. The change from 15% to 100% padding at the 53 further new sites, in points, as the mean of three seeds with a 95% interval:
+
+| Network | Run 12 (main result) | Repeated run | Both runs averaged |
+|---|---|---|---|
+| ViT-S | −4.16 [−5.79; −2.53] | −4.36 [−6.06; −2.65] | −4.26 [−5.91; −2.61] |
+| ResNet-50 | −1.77 [−3.53; −0.00], p = 0.0499 | −2.48 [−4.45; −0.52], p = 0.014 | −2.13 [−3.89; −0.36], p = 0.019 |
+
+Seed 0 comes from run 11 in all three columns. The repeated run was not planned as evidence, so run 12 stays the main result.
+
 ## 9. Limits
 
 - **In Caltech, only the frozen networks at 15% and 100% padding were tested with other training sites** (run 10). Fine-tuning, 518-pixel inputs and voting over widths still rest on the original ten training sites.
 - **With only ten training sites the loss depends on the set.** With the error due to the choice of the training sites included, the interval for an arbitrary set excludes zero only for ViT-S.
-- **Fine-tuning with random resized crops was run in Caltech only.** Seeds 1 and 2 (run 12) were added after the result of seed 0 (run 11) was known. For ResNet-50 the remaining loss is a borderline case: the interval of the three seeds together excludes zero by less than 0.001 points.
+- **Fine-tuning with random resized crops was run in Caltech only.** Seeds 1 and 2 (run 12) were added after the result of seed 0 (run 11) was known. For ResNet-50 the remaining loss is a borderline case: in the main result the interval of the three seeds together excludes zero by less than 0.001 points. A repeated run gave a larger loss (Section 8).
+- **The fine-tuning results are not repeatable bit by bit.** Only run 12 was repeated. A second run of the other fine-tuning notebooks would also give slightly different numbers.
 - **ResNet-50 is the only convolutional network.** EfficientNetV2 or ConvNeXt at their own input sizes may behave differently.
 - **Only the two DINOv2 networks recovered the loss when the input was enlarged.** They were pretrained with 518-pixel images, while this ResNet-50 was trained with 176-pixel images. The gain may come from the larger number of patches on the animal rather than from the number of pixels.
 - **There are only two collections.** They differ in species, cameras and number of training sites. Neither comes from forests in Vietnam.
@@ -310,6 +320,8 @@ Two traces of the translation remain in the code:
 
 ## 11. Licence and citation
 
-This repository **does not yet have a licence for reuse**. To use the code or the numbers, please open an issue. The original images and annotations have the licence given in Section 6.
+The code, the notebooks, the predictions and the computed numbers are released under the [MIT licence](LICENSE).
+
+The crop lists and the sample images come from the two original collections and keep their licence, CDLA-Permissive 1.0 (Section 6). The weights of the pretrained networks are not included and have their own licences.
 
 The paper is in preparation. The citation will be added after publication.
