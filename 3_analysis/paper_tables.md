@@ -17,7 +17,7 @@ Pooled over all crops, mean ± standard deviation over ten runs. The last two te
 
 ## Table 2. Changing the width at new camera locations
 
-| Network | Caltech 53: α = 0,15 (%) | Caltech 53: 0 − 0,15 | Caltech 53: 0,40 − 0,15 | Caltech 53: 1,00 − 0,15 | Caltech 53: Macro-F1 | Serengeti 44: α = 0,15 (%) | Serengeti 44: 0 − 0,15 | Serengeti 44: 0,40 − 0,15 | Serengeti 44: 1,00 − 0,15 | Serengeti 44: Macro-F1 |
+| Network | Caltech 53: α = 0.15 (%) | Caltech 53: 0 − 0.15 | Caltech 53: 0.40 − 0.15 | Caltech 53: 1.00 − 0.15 | Caltech 53: Macro-F1 | Serengeti 44: α = 0.15 (%) | Serengeti 44: 0 − 0.15 | Serengeti 44: 0.40 − 0.15 | Serengeti 44: 1.00 − 0.15 | Serengeti 44: Macro-F1 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | ViT-S | 76.71 | +1.12 ± 1.23 | −0.99 ± 1.11 | −5.25 ± 1.78 | −4.99\* | 78.64 | −0.98 ± 0.71 | +0.70 ± 0.72 | +1.14 ± 1.21 | +0.15 |
 | ViT-B | 82.45 | −0.41 ± 0.78 | −0.53 ± 1.07 | −3.79 ± 1.69 | −4.53\* | 82.35 | −1.55 ± 0.73 | +0.78 ± 0.57 | +0.85 ± 0.77 | +0.18 |

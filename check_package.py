@@ -22,7 +22,7 @@ def rerun():
             return True
         with cf.ThreadPoolExecutor(3) as ex: ok = all(ex.map(one, (['numbers_paper', 'analysis_v4', 'analysis_v5'], ['analysis_v6', 'analysis_v9'], ['analysis_v7', 'analysis_v8'])))
         ok = ok and one(['analysis_v10', 'analysis_v12', 'analysis_v15', 'analysis_v16', 'analysis_v17', 'analysis_v18', 'analysis_v19', 'analysis_v20'])
-        with cf.ThreadPoolExecutor(3) as ex: ok = ok and all(ex.map(one, (['analysis_v21', 'analysis_v22'], ['analysis_run10', 'pick_examples_run11'], ['analysis_run11', 'analysis_v24'])))   # these chains do not depend on each other
+        with cf.ThreadPoolExecutor(3) as ex: ok = ok and all(ex.map(one, (['analysis_v21', 'analysis_v22'], ['analysis_run10', 'pick_examples_run11', 'analysis_run12'], ['analysis_run11', 'analysis_v24'])))   # these chains do not depend on each other
         ok = ok and one(['paper_tables'])
         for n, a in sorted(old.items()): l, cell = deviation(a, json.loads((T / '3_analysis' / n).read_text(encoding='utf-8'))); ok = ok and l < 1e-6; print(f'  {n}: largest deviation {l:.1e}', '' if l < 1e-6 else cell)
         for n in ('paper_tables.md', 'examples_run11.json'): b = (R / '3_analysis' / n).read_text(encoding='utf-8') == (T / '3_analysis' / n).read_text(encoding='utf-8'); ok = ok and b; print(f'  {n} identical:', b)

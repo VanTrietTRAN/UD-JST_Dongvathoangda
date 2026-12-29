@@ -42,7 +42,7 @@ Published pipelines choose anything from 0% to 50%, mostly without a test. This 
 - **With 224-pixel inputs, padding by 100% instead of 15% cost the DINOv2 networks and ResNet-50 2.75 to 5.51 percentage points** at 53 new sites in Caltech, with ten training sites. 100% is an extreme setting. At 40% the three main frozen networks (ViT-B, ViT-S, ResNet-50) lost less than one point, not significantly; ViT-L and the fine-tuned ViT-S lost 1.01 and 1.86 points, significantly.
 - **With other training sites the conclusion holds, but the loss is smaller.** Trained on about 66 sites, the three frozen networks still lost 1.94 to 3.58 points at the same 53 sites, significantly, and BioCLIP 2 still gained. With 100 random sets of ten training sites these three networks lost in every set, but by how much depended on the set. The original ten sites gave a larger loss than most.
 - **For the two DINOv2 networks examined, the loss came mainly from the smaller size of the animal in the input, not from lost detail.** Enlarging the crop from 224 to 518 pixels, which adds no detail, gained 4.42 (ViT-B) and 7.13 points (ViT-S) at the 53 new sites. Enlarging the 15% crop in the same way gained only 0.71 and 2.79 points, significantly less. With 518-pixel inputs these two networks no longer lost significantly at the 53 sites. ResNet-50 did not benefit from the enlargement; it lost 4.22 points.
-- **Fine-tuning with random resized crops (`RandomResizedCrop`) reduced the loss.** At the 53 sites it was still significant for ViT-S (4.29 points) but not for ResNet-50 (1.62 points). This part was run with one seed, in Caltech only.
+- **Fine-tuning with random resized crops (`RandomResizedCrop`) reduced the loss.** It did not remove it. At the 53 sites, with three seeds, ViT-S still lost 4.16 ± 1.63 points. ResNet-50 lost 1.77 ± 1.77 points, which is at the very limit of significance (p = 0.0499; a rank test gives 0.14). This part was run in Caltech only.
 - **In Serengeti, 100% padding caused no significant loss on average,** and six of nine networks were significantly better. Small animals gained 6.8 to 11.0 points, while some larger ones lost. Cropping tightly, without padding, cost seven of eight networks 0.98 to 3.13 points.
 - **The best width depends on the network, the collection and the size of the animal,** so it should be tested on left-out sites. Without such a test, choose between 10 and 25%: averaged over the networks, the four widths tested there were nearly equal, each about one point below the best. For a single network they differed by up to 1.6 points.
 - **The whole frame without cropping** was 15.8 to 23.8 points worse than 15% padding at the 53 new sites in Caltech.
@@ -70,7 +70,7 @@ flowchart LR
 
 | Folder or file | Content | Size |
 |---|---|---|
-| [`1_notebooks/`](1_notebooks) | Ten Kaggle notebooks: download, cropping, feature extraction, classification heads, fine-tuning | 2.4 MB |
+| [`1_notebooks/`](1_notebooks) | Eleven Kaggle notebooks: download, cropping, feature extraction, classification heads, fine-tuning | 2.4 MB |
 | [`2_results/`](2_results) | Crop lists and the prediction for every crop, network and run | about 210 MB |
 | [`3_analysis/`](3_analysis) | Code that computes every number from the raw predictions, and the stored results (`numbers_*.json`) | 1 MB |
 | [`4_hypotheses/`](4_hypotheses) | The four hypothesis files, and the list of new sites | 0.7 MB |
@@ -116,6 +116,7 @@ To follow single parts, run the files in `3_analysis` one by one. Later files us
 | `analysis_run10.py` | Other sets of ten training sites in Caltech, enlargement with ResNet-50 | 2, 3, 5, 6, 7, 10 |
 | `analysis_v22.py` | 100% padding at 518 pixels, single networks between 10 and 25%, without birds and rodents, larger networks against voting | 2, 3, 5, 6, 7 |
 | `analysis_run11.py` | Fine-tuning with random resized crops, enlargement of the 15% crop | 2, 6, 9, 11 |
+| `analysis_run12.py` | Fine-tuning with random resized crops with three seeds | 2, 6, 11, 12 |
 | `analysis_v24.py` | Padding by animal size, training and testing at different widths, square windows and flat boxes | 2, 3, 4, 5, 7 |
 | `pick_examples_run11.py` | Random draw of 16 right and wrong cases for illustration (`examples_run11.json`) | 2, 5 |
 | `paper_tables.py` | Prints the five tables of the paper, the numbers of Figure 3 and further tables | |
@@ -134,7 +135,7 @@ The numbers in the file names only give the order of writing, so some are missin
 | Figure 1 | `5_figures/draw_figure_1.py`, the two cases from `pick_examples_run11.py` |
 | Figure 2 | `5_figures/draw_figure_2.py` |
 | Figure 3 | `5_figures/draw_figure_3.py`, numbers from `analysis_v10.py` |
-| Fine-tuning with random resized crops (Section 4.3) | `analysis_run11.py` |
+| Fine-tuning with random resized crops (Section 4.3) | `analysis_run12.py` |
 | Earlier run (Section 4.7) | `6_earlier_run/numbers_earlier_run.py` |
 
 ## 5. Run everything again on Kaggle
@@ -159,6 +160,7 @@ Every notebook downloads its images and weights. A Kaggle account with a verifie
 | `run9_magnification` | Enlarges the 100% crop itself from 224 to 518 pixels, to separate "the animal appears larger" from "more detail" | `DG11_run9.zip` | about one hour |
 | `run10_other_training_locations` | Other sets of ten training sites in Caltech (100 random sets, and training on about 66 sites), enlargement with ResNet-50 | `DG11_run10.zip` | about 45 minutes |
 | `run11_random_resized_crop` | Fine-tuning of ViT-S and ResNet-50 with `RandomResizedCrop`, enlargement of the 15% crop, images of right and wrong cases | `DG11_run11.zip` | about 47 minutes |
+| `run12_random_resized_crop_seeds` | The fine-tuning of run 11 with seeds 1 and 2 | `DG11_run12.zip` | about one hour |
 
 There is no run 8: it was written but not made. Its part on other training sites moved to run 10.
 
@@ -281,15 +283,15 @@ Seven hypotheses were written before the results existed. They were not register
 | H6 | Voting over four widths is better than 15% alone | Supported | `HYPOTHESES_FINETUNE.md` |
 | H7 | Training with random widths is at most 1 point worse than training at 15% | **Not supported** (three of four comparisons pass) | `HYPOTHESES_RUN_7.md` |
 
-Every other analysis is exploratory, including the comparisons at 518 pixels, voting over nine widths, other training sites (run 10) and fine-tuning with random resized crops (run 11). For runs 9, 10 and 11 the reading of the results was fixed before the run, in the first cell of each notebook.
+Every other analysis is exploratory, including the comparisons at 518 pixels, voting over nine widths, other training sites (run 10) and fine-tuning with random resized crops (runs 11 and 12). For runs 9 to 12 the reading of the results was fixed before the run, in the first cell of each notebook.
 
-**Two notes on run 11.** Fifteen epochs were planned, but the machine was slow and the notebook reduced them to 10 before training, by a rule written in advance. The machine check of the notebook reported one of four places as failed, because it compared a single run with the mean of ten runs. Compared with exactly that run of run 2, all four places agree.
+**Notes on runs 11 and 12.** Fifteen epochs were planned, but the machine was slow and the notebook reduced them to 10 before training, by a rule written in advance. The machine check of the notebook reported one of four places as failed, because it compared a single run with the mean of ten runs. Compared with exactly that run of run 2, all four places agree. Run 12 kept ten epochs and changed only the seed.
 
 ## 9. Limits
 
 - **In Caltech, only the frozen networks at 15% and 100% padding were tested with other training sites** (run 10). Fine-tuning, 518-pixel inputs and voting over widths still rest on the original ten training sites.
 - **With only ten training sites the loss depends on the set.** With the error due to the choice of the training sites included, the interval for an arbitrary set excludes zero only for ViT-S.
-- **Fine-tuning with random resized crops was run with one seed, in Caltech only.** It needs more runs for a firm conclusion.
+- **Fine-tuning with random resized crops was run in Caltech only.** Seeds 1 and 2 (run 12) were added after the result of seed 0 (run 11) was known. For ResNet-50 the remaining loss is a borderline case: the interval of the three seeds together excludes zero by less than 0.001 points.
 - **ResNet-50 is the only convolutional network.** EfficientNetV2 or ConvNeXt at their own input sizes may behave differently.
 - **Only the two DINOv2 networks recovered the loss when the input was enlarged.** They were pretrained with 518-pixel images, while this ResNet-50 was trained with 176-pixel images. The gain may come from the larger number of patches on the animal rather than from the number of pixels.
 - **There are only two collections.** They differ in species, cameras and number of training sites. Neither comes from forests in Vietnam.
