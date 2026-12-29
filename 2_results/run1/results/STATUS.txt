@@ -1,0 +1,14 @@
+Download and check the data: OK (48103 crops)
+Test on 64 crops: OK
+Extract the features of network b: OK (300/300 chunks, copied 887 MB)
+Extract the features of network s: OK (300/300 chunks, copied 444 MB)
+Extract the features of network r: OK (300/300 chunks, copied 2365 MB)
+Leave-one-location-out, network b: OK
+Score 10 seeds, network b: OK
+Summarize network b: OK
+Leave-one-location-out, network s: OK
+Score 10 seeds, network s: OK
+Summarize network s: OK
+Leave-one-location-out, network r: OK
+Score 10 seeds, network r: OK
+Summarize network r: OK

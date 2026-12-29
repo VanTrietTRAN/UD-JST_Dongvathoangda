@@ -1,0 +1,21 @@
+# Additional: test-location error combined with training-location error, the range 10 to 25%, which step separates the two image sets, real background by species.   python analysis_v17.py  ->  numbers_v17.json
+import collections, json, sys, numpy as np; from pathlib import Path; from scipy import stats
+O = Path(__file__).resolve().parent; g = {'__file__': str(O / 'analysis_v16.py'), '__name__': 'v16'}; exec(compile((O / 'analysis_v16.py').read_text(encoding='utf-8').split('# ---- no padding versus 15%')[0], 'v16', 'exec'), g); A, y, keep, L, X, full = [g[k] for k in ('A', 'y', 'keep', 'L', 'X', 'full')]
+J = lambda t: json.loads((O / t).read_text(encoding='utf-8')); N, U = J('numbers_v10.json'), J('numbers_v15.json'); T3 = ('c9', 'c53', 'ser'); out = {}
+# ---- 100% padding at the 53 locations: combines the error between test locations with the jackknife error between the ten training locations, Satterthwaite degrees of freedom
+def pool(q, jk): se = (q['kt95'][1] - q['avg']) / stats.t.ppf(.975, q['n'] - 1 if 'n' in q else 52); t = (se ** 2 + jk ** 2) ** .5; df = t ** 4 / (se ** 4 / 52 + jk ** 4 / 9); h = stats.t.ppf(.975, df) * t; return dict(avg=q['avg'], kt95=[q['avg'] - h, q['avg'] + h], std_error=t, reject=df, p=float(2 * stats.t.sf(abs(q['avg']) / t, df)), p_df9=float(2 * stats.t.sf(abs(q['avg']) / t, 9)))
+out['both_sources'] = {m: pool(N['c53'][m]['n_p15']['p100'], U['S'][m]['bench']['p100']['jackknife']) for m in 'bsrc'}
+# ---- the usual range, 10 to 25%: largest change relative to 15%; is the 10% level within the margin of one point
+q = lambda t, m, v: N[t][m]['n_p15'][v]; out['often_right'] = dict(largest=max(abs(q(t, m, v)['avg']) for t in T3 for m in 'bsrc' for v in ('p10', 'p20', 'p25')), ok_10={t: {m: q(t, m, 'p10')['kt90'][0] > -1 for m in 'bsrc'} for t in T3}, other_ok={v: sum(q(t, m, v)['kt90'][0] > -1 for t in T3 for m in 'bsrc') for v in ('p0', 'p5', 'p10', 'p20', 'p25', 'p40', 'p60', 'p100')})
+# ---- which step separates the two sets: Serengeti minus the 53 Caltech locations, Welch interval
+def welch(a, b, na=44, nb=53): sa, sb = [(z['kt95'][1] - z['avg']) / stats.t.ppf(.975, n - 1) for z, n in ((a, na), (b, nb))]; s = (sa ** 2 + sb ** 2) ** .5; h = stats.t.ppf(.975, s ** 4 / (sa ** 4 / (na - 1) + sb ** 4 / (nb - 1))) * s; d = a['avg'] - b['avg']; return dict(avg=d, kt95=[d - h, d + h])
+out['shift_step'] = {k: {m: welch(N['ser'][m]['split_parts'][k], N['c53'][m]['split_parts'][k]) for m in 'bsrc'} for k in ('detail', 'small_size', 'background', 'total')}
+# ---- for how many species the real background (real minus gray border at 100%) helps, and whether this goes with living in herds. Species with at least 20 test crops
+out['by_species'] = {}
+for t in ('ser', 'c53'):
+    k = keep[t]; yy = y[t][k]; cls = [c for c in range(len(L[t])) if (yy == c).sum() >= 20]; im = collections.Counter(r['img'] for r in X[t]); paste = np.array([im[r['img']] > 1 for r in X[t]])[k]; out['by_species'][t] = dict(n_species=len(cls))
+    for m in 'bsrc':
+        gray = A(5, f'e5_{m}_k100.npy') if t == 'ser' else A(3 if m == 'c' else 2, f'new_{m}_k100.npy'); d = 100 * ((full(m, 'p100', t) == y[t]).mean(0) - (gray.astype(int) == y[t]).mean(0))[k]; e = {str(L[t][c]): float(d[yy == c].mean()) for c in cls}; r = stats.spearmanr([paste[yy == c].mean() for c in cls], list(e.values())); out['by_species'][t][m] = dict(gained_err=sum(v > 0 for v in e.values()), rho=float(r[0]), p=float(r[1]), each_species=e)
+out['518_unpadded'] = {f'{m}_{t}': U['N'][m][t]['n_p15']['p0'] for m in 'bs' for t in T3}; out['source'] = N['source']
+(O / 'numbers_v17.json').write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8'); sys.stdout.reconfigure(encoding='utf-8'); s = lambda q: '%+.2f [%+.2f; %+.2f]' % (q['avg'], *q['kt95'])
+print('two sources of error combined', {m: (s(z), 'p %.3f' % z['p'], 'p with 9 degrees of freedom %.3f' % z['p_df9']) for m, z in out['both_sources'].items()}); print('usual range', out['often_right']); print('gap by step', {k: {m: s(z) for m, z in v.items()} for k, v in out['shift_step'].items()}); print('by species', {t: {m: (z['gained_err'], round(z['rho'], 2), round(z['p'], 4)) if isinstance(z, dict) else z for m, z in v.items()} for t, v in out['by_species'].items()}); print('518 px without padding', {k: s(z) for k, z in out['518_unpadded'].items()})

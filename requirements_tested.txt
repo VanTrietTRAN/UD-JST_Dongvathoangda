@@ -1,0 +1,6 @@
+# Exactly the versions used to compute the numbers in this repository, with Python 3.13
+numpy==2.5.2
+pandas==2.3.3
+scipy==1.18.1
+matplotlib==3.10.8
+pillow==12.3.0
